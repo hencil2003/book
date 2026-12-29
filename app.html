@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hencil Bookings</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#d93a22">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bookings">
+<link rel="manifest" href="bookings-app.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://script.google.com">
+<base target="_blank">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&family=Libre+Baskerville:wght@400;700&family=Montserrat:wght@300;500&family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{--red:#d93a22;--ink:#24100c;--soft:#fbeeea;--line:#8d716a;--mute:#6b4f48}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 'Schibsted Grotesk',system-ui,sans-serif;color-scheme:light}
+[hidden]{display:none!important}
+header{background:var(--red);color:#fff;padding:18px clamp(16px,3vw,40px);display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+h1{font-size:26px;line-height:1.1;margin:0;flex:1 1 200px;overflow-wrap:anywhere}
+button,.btn{font:inherit;font-weight:700;min-height:44px;padding:9px 16px;border:0;border-radius:6px;background:var(--ink);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+header .ghost{box-shadow:none}
+button:disabled{opacity:.55;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header :focus-visible{outline-color:#fff}
+label{display:block;font-weight:500;margin-bottom:5px}
+label small{font-weight:400;color:var(--mute)}
+input,select,textarea{width:100%;min-height:46px;padding:10px 12px;font:inherit;color:inherit;background:#fff;border:1.5px solid var(--line);border-radius:6px}
+textarea{resize:vertical;min-height:80px}
+.err{color:#b00020;margin:10px 0 0}.err:empty{display:none}
+#login{max-width:400px;margin:9vh auto;padding:0 18px}
+#login h2{font-size:32px;line-height:1.1;margin:0 0 20px}
+#login button{margin-top:16px;width:100%;min-height:50px}
+#finger{margin:0 0 24px!important}
+#install{margin-top:32px!important}
+#app{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:calc(100vh - 80px)}
+#left{padding:20px clamp(16px,2vw,28px);background:var(--soft)}
+#right{padding:24px clamp(16px,3vw,44px)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs button{background:none;color:var(--ink);padding:8px 12px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+#list{margin-top:14px;display:grid;gap:8px}
+#list button{display:grid;grid-template-columns:58px minmax(0,1fr);gap:14px;text-align:left;background:#fff;color:var(--ink);padding:12px;font-weight:400;justify-content:stretch}
+#list button[aria-current=true]{box-shadow:0 0 0 3px var(--red)}
+.day{text-align:center;line-height:1.05;font-size:14px}.day b{display:block;font-size:28px}
+.row b{display:block;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:14px;font-weight:700;padding:1px 8px;border-radius:4px;background:#ffd9cf;color:#7c1c10}
+.tag.Confirmed{background:var(--ink);color:#fff}.tag.Cancelled{background:#e6dedc;color:#5b4540}
+.clash{color:#b00020;font-weight:700}
+#right h2{font-size:32px;line-height:1.1;margin:8px 0 4px;overflow-wrap:anywhere}
+#right h3{font-size:19px;margin:28px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.full{grid-column:1/-1}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.warn{background:#ffe3dc;border-radius:6px;padding:14px 16px;margin-top:18px}
+.warn p{margin:0 0 8px}
+.empty{color:var(--mute);padding:26px 0}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:6px;max-width:90vw}
+.backlist{display:none}
+dialog{width:min(860px,100vw);max-width:none;max-height:100vh;height:100vh;margin:0 auto;border:0;padding:0 16px 24px;background:#e9dfdc;color:var(--ink)}
+dialog::backdrop{background:rgba(13,5,3,.7)}
+.bar{position:sticky;top:0;margin:0 -16px 16px;padding:12px 16px;background:#fff}
+#sheet{display:block;width:100%;height:auto}
+@page{margin:0}
+@media print{body>*:not(dialog),.bar,#letErr{display:none!important}dialog{position:static;width:auto;height:auto;max-height:none;padding:0;background:#fff;overflow:visible}#sheet{width:auto;max-width:100%;max-height:99vh;margin:auto}}
+@media(max-width:820px){#app{display:block}#app.open #left{display:none}#app:not(.open) #right{display:none}.backlist{display:inline-flex}}
+@media(max-width:430px){.grid{grid-template-columns:minmax(0,1fr)}.acts:not(.bar)>*{width:100%}.bar{gap:8px}.bar>*{flex:1 1 45%}}
+</style>
+</head>
+<body>
+<form id="login">
+  <h2>Bookings admin</h2>
+  <button type="button" id="finger" hidden>Sign in with fingerprint</button>
+  <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+  <p class="err" id="loginErr" role="alert"></p>
+  <button id="loginBtn">Sign in</button>
+  <button type="button" class="ghost" id="install" hidden>Install this app on your phone</button>
+</form>
+
+<div id="shell" hidden>
+<header><h1 id="biz"></h1>
+  <a class="btn" id="share">Send booking link</a>
+  <button class="ghost" id="copy">Copy link</button>
+  <button class="ghost" id="refresh">Refresh</button>
+  <button class="ghost" id="settings">Settings</button>
+  <button class="ghost" id="fpSet" hidden></button>
+  <button class="ghost" id="out">Sign out</button>
+</header>
+<div id="app">
+  <section id="left">
+    <div class="tabs" id="tabs"></div>
+    <label for="q">Search</label><input id="q" type="search" placeholder="Name, phone, location or reference">
+    <div id="list"></div>
+  </section>
+  <section id="right"><p class="empty">Choose a booking to see its details.</p></section>
+</div>
+</div>
+<dialog id="letter" aria-label="Agreement letter">
+  <div class="acts bar"><button data-l="share" id="shareBtn" hidden>Share</button><button data-l="picture">Save as picture</button><button data-l="pdf" class="ghost">Save as PDF</button><button data-l="print" class="ghost">Print</button><button data-l="close" class="ghost">Close</button></div>
+  <p class="err" id="letErr" role="alert"></p>
+  <img id="sheet" alt="Agreement letter for this booking">
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+// Your Google Apps Script web app. It checks your password or fingerprint and holds the bookings.
+const API = 'https://script.google.com/macros/s/AKfycbxW-CiEAmnI8LhdnasrKHbiIRZTkxSjz36kS6JSZmu6s8sS1cUTC-PwAqbK-uq73Voy/exec';
+const WA = 'https://wa.me/';
+const $ = i => document.getElementById(i);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+let token = '', B = [], S = {}, today = '', link = '', tab = 'New', cur = null, dirty = false;
+try { token = sessionStorage.getItem('admin') || ''; } catch (e) {}
+
+const call = async (fn, ...args) => {
+  let r;
+  try { r = await (await fetch(API, { method: 'POST', body: JSON.stringify({ fn, args }) })).json(); }
+  catch (e) { throw new Error('No answer from Google. Check your internet and try again.'); }
+  if (r.error) throw new Error(r.error.replace(/^(Error|Exception):\s*/, ''));
+  if (!('value' in r)) throw new Error('Your Google side needs the newest Code. Update it in Apps Script.');
+  return r.value;
+};
+let tt;
+const toast = m => { $('toast').textContent = m; $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => { $('toast').hidden = true; }, 3500); };
+const signedOut = m => { token = ''; B = []; try { sessionStorage.removeItem('admin'); } catch (e) {} $('shell').hidden = true; $('login').hidden = false; $('loginErr').textContent = m || ''; $('list').innerHTML = $('right').innerHTML = ''; if ($('letter').open) $('letter').close(); showFinger(); };
+const fail = e => { if (e.message.includes('SIGNED_OUT')) signedOut('You were signed out. Sign in again.'); else { const x = $('actErr'); if (x) x.textContent = e.message; else toast(e.message); } };
+const nice = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
+const times = b => b.end ? `${b.start} to ${b.end}${b.end < b.start ? ' (next day)' : ''}` : 'from ' + b.start;
+const cash = n => S.currency + ' ' + Number(n || 0).toLocaleString('en-GB');
+const clashes = b => B.filter(x => x.id !== b.id && x.status === 'Confirmed' && x.date === b.date);
+const leave = () => !dirty || window.confirm('You have changes that are not saved. Leave them?');
+
+const TABS = { New: b => b.status === 'New', Upcoming: b => b.status === 'Confirmed' && b.date >= today, Past: b => b.status === 'Confirmed' && b.date < today, Cancelled: b => b.status === 'Cancelled' };
+function draw() {
+  $('tabs').innerHTML = Object.keys(TABS).map(t => `<button data-t="${t}" aria-pressed="${t === tab}">${t} ${B.filter(TABS[t]).length}</button>`).join('');
+  const q = $('q').value.trim().toLowerCase(), qd = /^[\d\s+()-]+$/.test(q) ? q.replace(/\D/g, '').replace(/^0/, '') : '';
+  const L = B.filter(b => q ? [b.name, b.phone, b.location, b.id, b.type].join(' ').toLowerCase().includes(q) || (qd && b.phone.includes(qd)) : TABS[tab](b))
+    .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start) * (tab === 'Past' && !q ? -1 : 1));
+  $('list').innerHTML = L.map(b => {
+    const d = new Date(b.date + 'T12:00:00');
+    return `<button data-id="${esc(b.id)}" aria-current="${b.id === cur}"><span class="day">${d.toLocaleDateString('en-GB', { month: 'short' })}<b>${d.getDate()}</b>${d.getFullYear()}</span>
+    <span class="row"><b>${esc(b.name)}</b>${esc(b.type)}, ${esc(times(b))}<br><span class="tag ${esc(b.status)}">${esc(b.status)}</span>
+    ${b.status === 'New' && clashes(b).length ? '<span class="clash">Date already booked</span>' : ''}</span></button>`;
+  }).join('') || `<p class="empty">${q ? 'Nothing matches your search.' : tab === 'New' ? 'No new requests. Send your booking link to a client to get one.' : 'Nothing here yet.'}</p>`;
+}
+
+const field = (id, label, v, type = 'text', cls = '') => `<div class="${cls}"><label for="${id}">${label}</label>${type === 'area'
+  ? `<textarea id="${id}">${esc(v)}</textarea>` : `<input id="${id}" type="${type}" value="${esc(v)}">`}</div>`;
+const EDIT = ['name', 'phone', 'type', 'date', 'start', 'end', 'location', 'amount', 'notes', 'deposit', 'depositDate', 'admin'];
+
+function detail(id, scroll = true) {
+  const b = B.find(x => x.id === id);
+  if (!b) return;
+  cur = id; dirty = false;
+  const c = clashes(b), first = b.name.split(' ')[0];
+  const msg = b.status === 'Confirmed'
+    ? `Hello ${first}, your ${b.type} booking on ${nice(b.date)} is confirmed. I have received your deposit of ${cash(b.deposit)}. The balance is ${cash(b.amount - b.deposit)}. Your agreement letter is attached here. Reference ${b.id}.`
+    : `Hello ${first}, I have received your ${b.type} booking request for ${nice(b.date)}. I will confirm it once your deposit is paid.${S.payment ? '\n\n' + S.payment : ''}\n\nReference ${b.id}.`;
+  $('right').innerHTML = `<button class="ghost backlist" data-a="list">Back to bookings</button>
+  <h2>${esc(b.name)}</h2>
+  <div><span class="tag ${esc(b.status)}">${esc(b.status)}</span> ${esc(b.id)}, sent ${esc(b.created)}</div>
+  ${b.status !== 'Cancelled' ? `<div class="warn" ${c.length ? '' : 'style="background:var(--soft)"'}>${c.length
+    ? `<p><b>${nice(b.date)} already has a confirmed booking:</b></p>${c.map(x => `<div>${esc(x.name)}, ${esc(x.type)}, ${esc(times(x))}</div>`).join('')}`
+    : `No other confirmed booking on ${nice(b.date)}.`}</div>` : ''}
+  <h3>Deposit</h3><div class="grid">${field('deposit', `Amount received (${esc(S.currency)})`, b.deposit)}${field('depositDate', 'Date received', b.depositDate, 'date')}</div>
+  <div id="clashBox"></div><p class="err" id="actErr" role="alert"></p>
+  <div class="acts">
+    ${b.status !== 'Confirmed' ? '<button data-a="confirm">Confirm booking</button>' : '<button data-a="letter">Agreement letter</button>'}
+    <a class="btn ghost" href="${WA}${esc(b.phone)}?text=${encodeURIComponent(msg)}">Message on WhatsApp</a>
+    <button class="ghost" data-a="save">Save changes</button>
+    ${b.status !== 'Cancelled' ? '<button class="ghost" data-a="cancel">Cancel booking</button>' : '<button class="ghost" data-a="reopen">Move back to New</button>'}
+  </div>
+  <h3>Shoot details</h3><div class="grid">
+    ${field('name', 'Client name', b.name)}${field('phone', 'Phone', '+' + b.phone, 'tel')}
+    ${field('type', 'Type of shoot', b.type)}${field('date', 'Date', b.date, 'date')}
+    ${field('start', 'Start time', b.start, 'time')}${field('end', 'End time <small>(optional)</small>', b.end, 'time')}
+    ${field('location', 'Location', b.location, 'text', 'full')}${field('amount', `Agreed amount (${esc(S.currency)})`, b.amount, 'text', 'full')}
+    ${field('notes', 'Client notes', b.notes, 'area', 'full')}${field('admin', 'My private notes <small>(not on the agreement)</small>', b.admin, 'area', 'full')}</div>`;
+  $('app').classList.add('open');
+  draw();
+  if (scroll && innerWidth <= 820) scrollTo(0, 0);
+}
+
+async function save(status, allow) {
+  const id = cur, ch = Object.fromEntries(EDIT.map(k => [k, $(k).value]));
+  if (status) ch.status = status;
+  $('actErr').textContent = ''; $('clashBox').innerHTML = '';
+  const r = await call('adminSave', token, id, ch, !!allow);
+  if (r.conflicts) {
+    $('clashBox').innerHTML = `<div class="warn"><p><b>You already have a confirmed booking that day.</b> Nothing has been saved yet.</p>
+      <button data-a="force" data-s="${esc(status || '')}">Save it anyway</button></div>`;
+    return false;
+  }
+  B = B.map(x => x.id === id ? r.booking : x);
+  if (cur === id) detail(id, false); else draw();
+  toast(status ? 'Booking is now ' + status.toLowerCase() + '.' : 'Changes saved.');
+  return true;
+}
+
+let L = null;
+async function letter() {
+  if (dirty && !await save()) return;
+  L = await call('adminLetter', token, cur);
+  try { await Promise.all(['400 28px "Libre Baskerville"', '700 28px "Libre Baskerville"', '300 28px Montserrat', '500 28px Montserrat', '400 28px Allura'].map(f => document.fonts.load(f))); } catch (e) {}
+  const c = document.createElement('canvas');
+  // Fit the letter on one A4 page by drawing it a little smaller. Very long terms make the page longer instead.
+  let W = 880, H = 1245;
+  c.width = 1654; c.height = 10;
+  while (paper(c, L, W, H) > H && W < 1500) { W += 20; H = Math.round(W * 1754 / 1240); }
+  H = Math.max(H, paper(c, L, W, H));
+  c.height = Math.round(c.width * H / W);
+  paper(c, L, W, H);
+  L.w = c.width; L.h = c.height;
+  L.img = c.toDataURL('image/jpeg', .93);
+  $('sheet').src = L.img;
+  $('letErr').textContent = L.phone ? '' : 'Your phone number is missing. Add it in Settings, then open this letter again.';
+  const canShare = !!(navigator.canShare && navigator.canShare({ files: [letterFile()] }));
+  $('shareBtn').hidden = !canShare;
+  $('letter').querySelector('[data-l=picture]').classList.toggle('ghost', canShare);
+  $('letter').showModal();
+  $('letter').scrollTop = 0;
+}
+
+// Draws the letter on an A4 page and returns the height it needs.
+function paper(c, l, W, H) {
+  const x = c.getContext('2d'), M = 78, ink = '#1f1d1a', mute = '#5d5850', green = '#2f4a2c';
+  let IW = W - M * 2;
+  const serif = (s, w = 400) => { x.font = `${w} ${s}px "Libre Baskerville", Georgia, serif`; };
+  const sans = (s, w = 500) => { x.font = `${w} ${s}px Montserrat, Arial, sans-serif`; };
+  const wrap = (t, w) => String(t).split('\n').flatMap(p => {
+    const out = []; let line = '';
+    for (let word of p.split(' ')) {
+      if (x.measureText(line + word).width <= w) { line += word + ' '; continue; }
+      if (line) { out.push(line.trim()); line = ''; }
+      while (x.measureText(word).width > w) { let n = word.length; while (n > 1 && x.measureText(word.slice(0, n)).width > w) n--; out.push(word.slice(0, n)); word = word.slice(n); }
+      line = word + ' ';
+    }
+    return [...out, line.trim()];
+  });
+  const spaced = (t, mid, y, gap) => { // centred text with wide letter spacing
+    const ch = [...t], w = ch.reduce((n, k) => n + x.measureText(k).width + gap, -gap);
+    let left = mid - w / 2;
+    ch.forEach(k => { x.fillText(k, left, y); left += x.measureText(k).width + gap; });
+  };
+  const dots = (l1, l2, y) => { x.save(); x.strokeStyle = '#8f887d'; x.lineWidth = 2; x.setLineDash([2, 5]); x.beginPath(); x.moveTo(l1, y); x.lineTo(l2, y); x.stroke(); x.restore(); };
+
+  // Leaves
+  const leaf = (px, py, len, deg, dark, light) => {
+    x.save(); x.translate(px, py); x.rotate(deg * Math.PI / 180);
+    const shape = () => { x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(len * .22, -len * .3, len * .72, -len * .27, len, 0); x.bezierCurveTo(len * .7, len * .2, len * .25, len * .25, 0, 0); };
+    const g = x.createLinearGradient(0, -len * .25, 0, len * .22);
+    g.addColorStop(0, light); g.addColorStop(1, dark);
+    shape(); x.save(); x.shadowColor = 'rgba(30,40,20,.28)'; x.shadowBlur = 16; x.shadowOffsetY = 9; x.fillStyle = g; x.fill(); x.restore();
+    x.save(); shape(); x.clip(); x.fillStyle = 'rgba(20,45,20,.2)'; x.fillRect(0, 0, len, len * .4);
+    x.strokeStyle = 'rgba(235,245,215,.4)'; x.lineWidth = 1.5;
+    for (let i = 1; i < 7; i++) { const p = len * i / 7.5; x.beginPath(); x.moveTo(p, 0); x.lineTo(p + len * .13, -len * .22); x.moveTo(p, 0); x.lineTo(p + len * .13, len * .2); x.stroke(); }
+    x.restore();
+    x.strokeStyle = 'rgba(238,246,220,.75)'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(0, 0); x.lineTo(len * .96, 0); x.stroke();
+    x.restore();
+  };
+  const spray = (px, py, flipX, flipY, k) => {
+    x.save(); x.translate(px, py); x.scale(flipX * k, flipY * k);
+    x.strokeStyle = '#5b4a33'; x.lineWidth = 6; x.lineCap = 'round';
+    x.beginPath(); x.moveTo(-20, 20); x.quadraticCurveTo(70, 120, 90, 330); x.moveTo(0, 30); x.quadraticCurveTo(130, 40, 270, 80); x.stroke();
+    [[60, 110, 150, 150, 1], [84, 200, 170, 165, 0], [90, 260, 150, 20, 1], [92, 325, 165, 84, 0], [78, 165, 165, 28, 0], [40, 70, 190, 52, 1],
+      [110, 40, 150, -38, 0], [150, 46, 165, 62, 1], [215, 62, 140, -28, 1], [268, 80, 150, 18, 0]]
+      .forEach(([u, v, n, d, t]) => leaf(u, v, n, d, t ? '#3c6a34' : '#2c5530', t ? '#92b765' : '#5f9150'));
+    x.restore();
+  };
+
+  x.setTransform(c.width / W, 0, 0, c.width / W, 0, 0);
+  x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+  const foot = H - 58;
+  x.fillStyle = '#eef0e8'; x.fillRect(0, foot, W, 58);
+  spray(0, 0, 1, 1, .52); spray(W, 0, -1, 1, .52);
+
+  // Title
+  x.fillStyle = ink; sans(50, 300); spaced('AGREEMENT', W / 2, 84, 8);
+  x.textAlign = 'center'; x.fillStyle = green; x.font = '400 72px Allura, "Brush Script MT", cursive'; x.fillText('Letter', W / 2 + 14, 138);
+  x.fillStyle = ink; serif(29, 700);
+  let y = 188;
+  wrap(l.business, W - 300).forEach(v => { x.fillText(v, W / 2, y); y += 36; });
+  x.fillStyle = mute; serif(20); x.fillText(l.prepared, W / 2, y - 2); y += 46;
+  x.textAlign = 'left';
+  x.fillStyle = ink; serif(23);
+  wrap(`Dear ${l.client}, we have received your deposit and your date is booked.`, IW).forEach(v => { x.fillText(v, M, y); y += 35; });
+  y -= 24;
+
+  const head = t => { y += 50; x.fillStyle = green; serif(25, 700); x.fillText(t, M, y); y += 6; };
+  // Label and value on a dotted line. Returns the lowest line drawn.
+  const cell = ([k, v], left, w) => {
+    x.fillStyle = mute; serif(22); const lab = k + ':'; x.fillText(lab, left, y);
+    const from = left + x.measureText(lab).width + 14, end = left + w;
+    x.fillStyle = ink; sans(23);
+    let b = y;
+    wrap(v, end - from - 6).forEach((t, i) => { b = y + i * 38; x.fillText(t, from + 6, b); dots(from, end, b + 9); });
+    return b;
+  };
+  // One row of cells. The first of two cells gets a bit more room.
+  const row = (p, q) => {
+    y += 40;
+    const w = q ? (IW - 26) * .58 : IW;
+    y = Math.max(cell(p, M, w), q ? cell(q, M + w + 26, IW - w - 26) : 0) + 6;
+  };
+
+  head('Your booking');
+  row(['Client', l.client], ['Phone', l.clientPhone]);
+  row(['Shoot', l.type], ['Time', l.time]);
+  row(['Date', l.date]);
+  row(['Location', l.location]);
+  if (l.notes) row(['Notes', l.notes]);
+
+  head('Payment');
+  const top = y, full = IW; IW -= 200;
+  row(['Agreed amount', l.amount]); row(['Deposit received', l.deposit.split(' on ')[0]]); row(['Balance', l.balance]);
+  IW = full;
+
+  // Seal
+  x.save(); x.translate(W - M - 82, top + 66); x.rotate(-.12);
+  x.fillStyle = green; x.beginPath();
+  for (let i = 0; i <= 96; i++) { const r = 81 + 4 * Math.cos(i * Math.PI / 2), t = i * Math.PI / 48; x.lineTo(r * Math.cos(t), r * Math.sin(t)); }
+  x.closePath(); x.fill();
+  x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 2; x.beginPath(); x.arc(0, 0, 70, 0, 7); x.stroke();
+  x.fillStyle = '#fff'; x.textAlign = 'center'; sans(22); x.fillText('Verified', 0, -17); x.fillText('booking', 0, 9); sans(17); x.fillText(l.id, 0, 38);
+  x.restore();
+
+  head('What we agreed'); y += 34;
+  l.terms.forEach((t, i) => { x.fillStyle = ink; serif(21); x.fillText(i + 1 + '.', M, y); wrap(t, IW - 38).forEach(v => { x.fillText(v, M + 38, y); y += 33; }); y += 3; });
+
+  y += 40;
+  let end = y;
+  [[l.business, l.phone, 'Photographer'], [l.client, l.clientPhone, 'Client']].forEach(([n, p, who], i) => {
+    const w = IW / 2 - 18, at = M + i * (IW / 2 + 18);
+    x.fillStyle = mute; serif(21); x.fillText('Sign:', at, y); x.fillText('Date:', at + w - 140, y);
+    dots(at + 56, at + w - 150, y + 8); dots(at + w - 82, at + w, y + 8);
+    x.fillStyle = ink; serif(22, 700);
+    let z = y + 42; wrap(n, w).forEach(v => { x.fillText(v, at, z); z += 30; });
+    x.fillStyle = mute; serif(20); x.fillText(who + (p ? ', ' + p : ''), at, z); end = Math.max(end, z);
+  });
+
+  x.fillStyle = ink; sans(21); x.textAlign = 'center';
+  x.fillText(wrap([(S.link || '').replace('https://', '') || l.business].join(''), IW)[0], W / 2, foot + 37);
+  x.textAlign = 'left';
+  return end + 28 + 58;
+}
+
+// One PDF page the same shape as the letter (A4 unless the terms are very long).
+function makePdf(jpg, w, h) {
+  const enc = new TextEncoder(), parts = [], at = [], pw = 595.28, ph = +(h * pw / w).toFixed(2);
+  let len = 0;
+  const put = d => { const b = typeof d === 'string' ? enc.encode(d) : d; parts.push(b); len += b.length; };
+  const obj = (n, ...d) => { at[n] = len; put(n + ' 0 obj\n'); d.forEach(put); put('\nendobj\n'); };
+  const draw = `q ${pw} 0 0 ${ph} 0 0 cm /I Do Q`;
+  put('%PDF-1.4\n');
+  obj(1, '<</Type/Catalog/Pages 2 0 R>>');
+  obj(2, '<</Type/Pages/Count 1/Kids[3 0 R]>>');
+  obj(3, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pw} ${ph}]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>`);
+  obj(4, `<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`, jpg, '\nendstream');
+  obj(5, `<</Length ${draw.length}>>\nstream\n${draw}\nendstream`);
+  const xref = len;
+  put('xref\n0 6\n0000000000 65535 f \n' + at.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join(''));
+  put(`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+
+function give(url, name) {
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.target = '_self'; document.body.append(a); a.click(); a.remove();
+}
+const bytes = () => Uint8Array.from(atob(L.img.split(',')[1]), k => k.charCodeAt(0));
+const fileUrl = b => { const u = URL.createObjectURL(b); setTimeout(() => URL.revokeObjectURL(u), 60000); return u; };
+const letterFile = () => new File([bytes()], L.file + '.jpg', { type: 'image/jpeg' });
+const LET = {
+  picture: async () => give(fileUrl(new Blob([bytes()], { type: 'image/jpeg' })), L.file + '.jpg'),
+  pdf: async () => give(fileUrl(makePdf(bytes(), L.w, L.h)), L.file + '.pdf'),
+  print: async () => window.print(),
+  share: async () => {
+    try { await navigator.share({ files: [letterFile()] }); }
+    catch (e) { if (e.name !== 'AbortError') throw new Error('Sharing did not open. Use Save as picture instead.'); }
+  },
+  close: async () => $('letter').close()
+};
+
+const SET = [['business', 'Business name'], ['phone', 'Your WhatsApp number'], ['email', 'Email for new booking alerts <small>(empty: your Google account)</small>', 'email'],
+  ['link', 'Your short booking link <small>(empty: the long Google link)</small>'], ['currency', 'Currency'], ['countryCode', 'Country code for numbers starting with 0'],
+  ['payment', 'Deposit instructions clients see after submitting', 'area'], ['types', 'Types of shoot, one per line', 'area'], ['terms', 'Booking terms, one per line', 'area']];
+function settings() {
+  cur = null; dirty = false;
+  $('right').innerHTML = `<button class="ghost backlist" data-a="list">Back to bookings</button><h2>Settings</h2>
+    <p>New terms apply to new bookings. Earlier bookings keep the terms the client accepted.</p>
+    <div class="grid">${SET.map(([k, l, t]) => field('s_' + k, l, S[k], t || 'text', 'full')).join('')}</div>
+    <p class="err" id="actErr" role="alert"></p><div class="acts"><button data-a="saveSettings">Save settings</button></div>`;
+  $('s_terms').style.minHeight = $('s_types').style.minHeight = '200px';
+  $('app').classList.add('open'); draw(); scrollTo(0, 0);
+}
+
+const ACT = {
+  list: async () => { if (leave()) { dirty = false; cur = null; $('app').classList.remove('open'); $('right').innerHTML = '<p class="empty">Choose a booking to see its details.</p>'; draw(); } },
+  confirm: () => save('Confirmed'), save: () => save(), reopen: () => save('New'), letter,
+  cancel: async () => { if (window.confirm('Cancel this booking? You can move it back to New later.')) await save('Cancelled'); },
+  force: b => save(b.dataset.s || undefined, true),
+  saveSettings: async () => {
+    S = await call('adminSaveSettings', token, Object.fromEntries(SET.map(([k]) => [k, $('s_' + k).value])));
+    dirty = false; head(); toast('Settings saved.');
+  }
+};
+const busy = async (btn, fn) => { btn.disabled = true; try { await fn(); } catch (e) { fail(e); } finally { btn.disabled = false; } };
+$('right').addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (b) busy(b, () => ACT[b.dataset.a](b)); });
+$('letter').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-l]');
+  if (!b) return;
+  b.disabled = true; $('letErr').textContent = '';
+  try { await LET[b.dataset.l](); }
+  catch (x) { if (x.message.includes('SIGNED_OUT')) { $('letter').close(); fail(x); } else $('letErr').textContent = x.message; }
+  finally { b.disabled = false; }
+});
+$('right').addEventListener('input', () => { dirty = true; });
+$('list').addEventListener('click', e => { const b = e.target.closest('button'); if (b && leave()) detail(b.dataset.id); });
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.t; $('q').value = ''; draw(); } });
+$('q').addEventListener('input', draw);
+$('settings').addEventListener('click', () => { if (leave()) settings(); });
+$('copy').addEventListener('click', () => navigator.clipboard.writeText(S.link || link).then(() => toast('Link copied.'), () => toast(S.link || link)));
+$('out').addEventListener('click', () => { if (leave()) { call('adminLogout', token).catch(() => {}); signedOut(); } });
+$('refresh').addEventListener('click', e => busy(e.currentTarget, async () => { if (leave()) { await load(); toast('Up to date.'); } }));
+
+/* ---------- Fingerprint ---------- */
+const b64 = buf => { let s = ''; new Uint8Array(buf).forEach(v => { s += String.fromCharCode(v); }); return btoa(s); };
+const b64url = buf => b64(buf).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64url = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), k => k.charCodeAt(0));
+const keyId = () => { try { return localStorage.getItem('fingerprint') || ''; } catch (e) { return ''; } };
+const setKeyId = v => { try { v ? localStorage.setItem('fingerprint', v) : localStorage.removeItem('fingerprint'); } catch (e) {} };
+let hasSensor = false, code = null;
+// The one-time code is fetched early, so the fingerprint box opens as soon as you tap.
+const getCode = () => { code = { at: Date.now(), p: call('adminChallenge') }; code.p.catch(() => { code = null; }); return code.p; };
+function showFinger() {
+  const on = hasSensor && !!keyId();
+  $('finger').hidden = !on;
+  $('loginBtn').classList.toggle('ghost', on);
+  $('fpSet').hidden = !hasSensor;
+  $('fpSet').textContent = keyId() ? 'Turn off fingerprint' : 'Turn on fingerprint';
+  if (on && !token && !code) getCode().catch(() => {});
+}
+const closed = e => e.name === 'NotAllowedError' ? new Error('Fingerprint was cancelled. Try again or use your password.') : e;
+async function fingerLogin() {
+  const c = await (code && Date.now() - code.at < 480000 ? code.p : getCode());
+  let k;
+  try {
+    k = await navigator.credentials.get({ publicKey: { challenge: new TextEncoder().encode(c), rpId: location.hostname, userVerification: 'required', timeout: 60000,
+      allowCredentials: [{ type: 'public-key', id: unb64url(keyId()), transports: ['internal'] }] } });
+  } catch (e) { throw closed(e); }
+  code = null;
+  try {
+    token = await call('adminKeyLogin', { id: keyId(), challenge: c, clientData: b64(k.response.clientDataJSON), authData: b64(k.response.authenticatorData), signature: b64(k.response.signature) });
+  } catch (e) { if (e.message.includes('was removed')) { setKeyId(''); showFinger(); } throw e; }
+}
+async function fingerSetup() {
+  if (keyId()) {
+    if (!window.confirm('Turn off fingerprint on this phone? You will sign in with your password.')) return;
+    await call('adminKeyRemove', token, keyId());
+    setKeyId(''); showFinger(); toast('Fingerprint is off.');
+    return;
+  }
+  let k;
+  try {
+    k = await navigator.credentials.create({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), rp: { id: location.hostname, name: 'Hencil Bookings' },
+      user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'admin', displayName: 'Bookings admin' }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
+      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }, timeout: 60000, attestation: 'none' } });
+  } catch (e) { throw closed(e); }
+  const id = b64url(k.rawId);
+  await call('adminKeyAdd', token, id, b64(k.response.getPublicKey()));
+  setKeyId(id); showFinger(); toast('Fingerprint is on. Use it next time you sign in.');
+}
+const remember = () => { try { sessionStorage.setItem('admin', token); } catch (e) {} };
+$('finger').addEventListener('click', e => busy(e.currentTarget, async () => {
+  $('loginErr').textContent = '';
+  try { await fingerLogin(); remember(); await load(); } catch (x) { $('loginErr').textContent = x.message; }
+}));
+$('fpSet').addEventListener('click', e => busy(e.currentTarget, async () => {
+  try { await fingerSetup(); } catch (x) { if (x.message.includes('SIGNED_OUT')) throw x; toast(x.message); }
+}));
+if (window.PublicKeyCredential) PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(v => { hasSensor = v; showFinger(); }).catch(() => {});
+
+let installer = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e; $('install').hidden = false; });
+addEventListener('appinstalled', () => { $('install').hidden = true; });
+$('install').addEventListener('click', () => { if (installer) { installer.prompt(); installer = null; $('install').hidden = true; } });
+
+function head() {
+  $('biz').textContent = S.business;
+  $('share').href = 'https://wa.me/?text=' + encodeURIComponent('Hello, please use this link to book your shoot: ' + (S.link || link));
+}
+async function load() {
+  const r = await call('adminLoad', token);
+  B = r.bookings; S = r.settings; today = r.today; link = r.link;
+  $('login').hidden = true; $('shell').hidden = false;
+  head(); draw(); showFinger();
+  if (cur) detail(cur, false);
+}
+$('login').addEventListener('submit', e => {
+  e.preventDefault();
+  $('loginErr').textContent = '';
+  busy($('loginBtn'), async () => {
+    try {
+      token = await call('adminLogin', $('pw').value);
+      $('pw').value = '';
+      try { sessionStorage.setItem('admin', token); } catch (x) {}
+      await load();
+    } catch (x) { $('loginErr').textContent = x.message; }
+  });
+});
+if (token) load().catch(fail);
+}
+</script>
+</body>
+</html>
