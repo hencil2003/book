@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book your shoot</title>
+<meta name="description" content="Send your shoot details to request a booking.">
+<meta property="og:title" content="Book your shoot">
+<meta property="og:description" content="Send your shoot details to request a booking.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hencil2003.github.io/book/">
+<meta property="og:image" content="https://hencil2003.github.io/book/preview.jpg">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="800">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{--red:#c4501a;--night:#0d0503;--ink:#24100c;--paper:#fff;--soft:#fbeeea;--line:#8d716a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 'Schibsted Grotesk',system-ui,sans-serif;color-scheme:light;overflow-x:clip}
+.wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:100vh}
+.side{color:#fff;background:var(--night);padding:40px 4vw;overflow:hidden;position:sticky;top:0;height:100vh;display:flex;align-items:flex-end}
+.side p{max-width:34ch;margin:12px 0 0}
+h1{font-size:clamp(32px,4.4vw,52px);line-height:1.05;margin:0;overflow-wrap:anywhere}
+.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.side::after{content:"";position:absolute;inset:auto 0 0;height:60%;background:linear-gradient(transparent,rgba(13,5,3,.82) 58%,#0d0503)}
+.side>div{position:relative;z-index:1}
+main{background:var(--paper);padding:40px clamp(18px,5vw,72px) 56px}
+.in{max-width:620px}
+h2{font-size:28px;line-height:1.15;margin:0 0 20px}
+h2:focus{outline:none}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px}
+.full{grid-column:1/-1}
+label{display:block;font-weight:500;margin-bottom:6px}
+label small,.hint{font-size:14px;font-weight:400;color:#6b4f48}
+input:not([type=checkbox]),select,textarea{width:100%;min-height:48px;padding:11px 12px;font:inherit;color:inherit;background:#fff;border:1.5px solid var(--line);border-radius:6px;-webkit-appearance:none;appearance:none}
+select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2324100c' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;padding-right:36px}
+textarea{min-height:96px;resize:vertical}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.bad input:not([type=checkbox]),.bad select{border-color:#b00020;background-color:#fff5f4}
+.err{color:#b00020;font-size:14px;margin:5px 0 0}
+.err:empty{display:none}
+button,.btn{font:inherit;font-weight:700;min-height:50px;padding:12px 24px;border:0;border-radius:6px;background:var(--ink);color:#fff;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+button.ghost{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+button:disabled{opacity:.6;cursor:wait}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+dl{margin:0 0 26px;background:var(--soft);padding:8px 18px;border-radius:6px}
+dl div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;padding:8px 0}
+dt{color:#6b4f48}dd{margin:0;overflow-wrap:anywhere;white-space:pre-line;font-weight:500}
+ol{padding-left:22px;margin:0 0 22px}li{margin-bottom:8px}
+h3{font-size:19px;margin:0 0 8px}
+.tick{display:flex;gap:12px;align-items:flex-start;font-weight:400;padding:10px 0;margin:0;cursor:pointer}
+.tick input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--red)}
+.pay{background:var(--soft);border-radius:6px;padding:16px 18px;margin:22px 0;white-space:pre-line;overflow-wrap:anywhere}
+.ref{font-size:36px;font-weight:700;line-height:1.1;margin:4px 0 16px}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;margin-bottom:24px}
+.strip:focus-visible{outline-offset:4px}
+.strip img{flex:none;height:230px;width:auto;max-width:82%;object-fit:cover;border-radius:6px;scroll-snap-align:start}
+.prices{list-style:none;padding:12px 18px;margin:0 0 30px;background:var(--soft);border-radius:6px}.prices li{margin:0;padding:5px 0;overflow-wrap:anywhere}
+.trap{position:absolute;left:-9999px}
+[hidden]{display:none!important}
+@media(max-width:760px){
+ .wrap{display:block}.side{position:relative;height:410px;padding:20px 18px}.photo{height:auto;top:-70px;bottom:auto}
+ .side p{font-size:15px;margin-top:6px}main{padding-top:30px}}
+@media(max-width:400px){.acts>*{width:100%}dl div{grid-template-columns:105px minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="side">
+  <img class="photo" alt="The photographer holding a camera" src="photo.jpg" fetchpriority="high">
+  <div><h1>Book your shoot</h1><p id="biz">Fill in your details to send a booking request.</p></div>
+</header>
+<main><div class="in">
+
+<section id="work">
+  <div id="shots" hidden><h2>Recent work</h2><div class="strip" id="strip" tabindex="0" aria-label="Recent photos"></div></div>
+  <div id="priceBox" hidden><h2>Starting prices</h2><ul class="prices" id="prices"></ul></div>
+</section>
+
+<form id="s1" novalidate>
+  <h2 tabindex="-1">Your shoot</h2>
+  <div class="grid">
+    <div class="full"><label for="name">Full name</label><input id="name" autocomplete="name" maxlength="100"><p class="err"></p></div>
+    <div><label for="phone">Phone number</label><input id="phone" type="tel" autocomplete="tel" maxlength="20"><p class="err"></p></div>
+    <div><label for="type">Type of shoot</label><select id="type"></select><p class="err"></p></div>
+    <div class="full" id="otherBox" hidden><label for="other">Describe the shoot</label><input id="other" maxlength="80"><p class="err"></p></div>
+    <div class="full"><label for="date">Date</label><input id="date" type="date"><p class="err"></p></div>
+    <div><label for="start">Start time</label><input id="start" type="time"><p class="err"></p></div>
+    <div><label for="end">End time <small>(optional)</small></label><input id="end" type="time"><p class="err"></p></div>
+    <div class="full"><label for="location">Location</label><input id="location" maxlength="200"><p class="err"></p></div>
+    <div class="full"><label for="amount">Agreed amount (<span id="cur"></span>)</label><input id="amount" inputmode="decimal" maxlength="14"><p class="err"></p></div>
+    <div class="full"><label for="notes">Anything else the photographer should know <small>(optional)</small></label><textarea id="notes" maxlength="1500"></textarea></div>
+  </div>
+  <div class="trap" aria-hidden="true"><label for="website">Leave empty</label><input id="website" tabindex="-1" autocomplete="off"></div>
+  <p class="err" id="nextErr" role="alert"></p>
+  <div class="acts"><button id="next">Continue to terms</button></div>
+</form>
+
+<form id="s2" novalidate hidden>
+  <h2 tabindex="-1">Check and agree</h2>
+  <dl id="sum"></dl>
+  <h3>Booking terms</h3>
+  <ol id="terms"></ol>
+  <label class="tick"><input type="checkbox" id="correct"><span>My details above are correct.</span></label>
+  <label class="tick"><input type="checkbox" id="agree"><span>I have read and agree to the booking terms.</span></label>
+  <p class="err" id="sendErr" role="alert"></p>
+  <div class="acts"><button id="send">Submit booking</button><button type="button" class="ghost" id="back">Change details</button></div>
+</form>
+
+<section id="s3" hidden>
+  <h2 tabindex="-1">Booking request sent</h2>
+  <div>Your reference</div><div class="ref" id="ref"></div>
+  <p>Your booking is not confirmed yet. It is confirmed once your deposit has been received and the photographer has checked the date.</p>
+  <div class="pay"><h3>Paying the deposit</h3><span id="pay"></span></div>
+  <a class="btn" id="wa" target="_blank" rel="noopener" hidden>Message the photographer on WhatsApp</a>
+</section>
+
+</div></main>
+</div>
+<script>
+{
+// Your Google Apps Script web app. Bookings are saved there.
+const API = 'https://script.google.com/macros/s/AKfycbxW-CiEAmnI8LhdnasrKHbiIRZTkxSjz36kS6JSZmu6s8sS1cUTC-PwAqbK-uq73Voy/exec';
+// Shown at once, then replaced by what you saved in admin Settings.
+const D = { business: '', currency: 'KES', terms: '', prices: [], taken: [], types: ['Wedding', 'Engagement', 'Birthday', 'Graduation', 'Portrait', 'Family', 'Corporate event', 'Product'],
+  today: new Date().toLocaleDateString('sv-SE', { timeZone: 'Africa/Nairobi' }) };
+const $ = i => document.getElementById(i);
+const ids = ['name','phone','type','other','date','start','end','location','amount','notes'];
+const newSid = () => Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+let sid = newSid();
+
+$('date').min = D.today;
+const paint = () => {
+  if (D.business) { $('biz').textContent = 'With ' + D.business; document.title = 'Book ' + D.business; }
+  $('cur').textContent = D.currency;
+  const was = $('type').value, all = D.types.filter(t => t.toLowerCase() !== 'other').concat('Other');
+  $('type').replaceChildren(new Option('Choose one', ''), ...all.map(t => new Option(t, t)));
+  if (all.includes(was)) $('type').value = was;
+  $('terms').replaceChildren(...D.terms.split('\n').filter(t => t.trim()).map(t => { const li = document.createElement('li'); li.textContent = t.trim(); return li; }));
+  $('prices').replaceChildren(...D.prices.map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
+  $('priceBox').hidden = !D.prices.length;
+};
+paint();
+// Photos of your work: upload work1.jpg to work8.jpg next to this page. Any that are missing are skipped.
+const PHOTOS = 8;
+for (let n = 1; n <= PHOTOS; n++) {
+  const im = new Image();
+  im.alt = 'Recent photo ' + n; im.style.order = n;
+  im.onload = () => { $('strip').append(im); $('shots').hidden = false; };
+  im.src = 'work' + n + '.jpg';
+}
+let ready;
+const loadConfig = () => ready = fetch(API + '?page=config').then(r => r.json()).then(c => {
+  if (!c.terms) throw new Error('No terms');
+  Object.assign(D, { prices: [], taken: [] }, c); paint();
+  if (D.taken.includes($('date').value)) check('date');
+});
+loadConfig().catch(() => {}); // tried again when the client continues
+
+const val = i => $(i).value.trim();
+const showOther = () => { $('otherBox').hidden = $('type').value !== 'Other'; };
+const save = () => { try { sessionStorage.setItem('draft', JSON.stringify(ids.map(val))); } catch (e) {} };
+try { (JSON.parse(sessionStorage.getItem('draft')) || []).forEach((v, i) => { $(ids[i]).value = v; }); } catch (e) {}
+showOther();
+
+const digits = v => v.replace(/\D/g, '');
+const amount = () => val('amount').replace(/[,\s]/g, '');
+const checks = {
+  name: () => !val('name') && 'Enter your name.',
+  phone: () => (digits(val('phone')).length < 9 || digits(val('phone')).length > 15) && 'Enter a phone number we can reach you on.',
+  type: () => !val('type') && 'Choose the type of shoot.',
+  other: () => val('type') === 'Other' && !val('other') && 'Describe the shoot.',
+  date: () => !val('date') ? 'Choose the date.' : val('date') < D.today ? 'Choose a date that has not passed.' : D.taken.includes(val('date')) && 'This date is already booked. Please choose another one.',
+  start: () => !val('start') && 'Choose the start time.',
+  end: () => val('end') && val('end') === val('start') && 'This is the same as the start time.',
+  location: () => !val('location') && 'Enter the location.',
+  amount: () => !(/^\d{1,10}(\.\d{1,2})?$/.test(amount()) && +amount() > 0) && 'Enter the amount as a number, for example 15,000.'
+};
+const check = i => {
+  const m = checks[i]() || '', box = $(i).parentElement;
+  box.classList.toggle('bad', !!m);
+  box.querySelector('.err').textContent = m;
+  $(i).setAttribute('aria-invalid', !!m);
+  return !m;
+};
+ids.forEach(i => $(i).addEventListener('input', () => {
+  if (i === 'type') showOther();
+  if (checks[i] && ($(i).parentElement.classList.contains('bad') || (i === 'date' && D.taken.includes(val('date'))))) check(i);
+  save();
+}));
+
+const steps = ['s1', 's2', 's3'];
+const go = n => {
+  steps.forEach((s, i) => { $(s).hidden = i !== n; });
+  $('work').hidden = n > 0;
+  $(steps[n]).querySelector('h2').focus({ preventScroll: true });
+  $(steps[n]).scrollIntoView();
+};
+const shoot = () => val('type') === 'Other' ? val('other') : val('type');
+const nice = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const when = () => val('end') ? `${val('start')} to ${val('end')}${val('end') < val('start') ? ' (next day)' : ''}` : 'From ' + val('start');
+const cash = () => D.currency + ' ' + Number(amount()).toLocaleString('en-GB');
+
+$('s1').addEventListener('submit', async e => {
+  e.preventDefault();
+  const bad = Object.keys(checks).filter(i => !check(i));
+  if (bad.length) { $(bad[0]).focus(); return; }
+  const nx = $('next');
+  $('nextErr').textContent = ''; nx.disabled = true; nx.textContent = 'Loading terms…';
+  try { await ready.catch(loadConfig); }
+  catch (x) { $('nextErr').textContent = 'The booking terms did not load. Check your connection and try again.'; return; }
+  finally { nx.disabled = false; nx.textContent = 'Continue to terms'; }
+  const late = ['type', 'date'].filter(i => !check(i)); // your settings may have arrived after the first check
+  if (late.length) { $(late[0]).focus(); return; }
+  $('sum').replaceChildren(...[['Name', val('name')], ['Phone', val('phone')], ['Shoot', shoot()], ['Date', nice(val('date'))], ['Time', when()],
+    ['Location', val('location')], ['Agreed amount', cash()], ['Notes', val('notes')]].filter(r => r[1]).map(([k, v]) => {
+      const d = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd');
+      a.textContent = k; b.textContent = v; d.append(a, b); return d;
+    }));
+  $('sendErr').textContent = '';
+  go(1);
+});
+$('back').addEventListener('click', () => go(0));
+
+$('s2').addEventListener('submit', e => {
+  e.preventDefault();
+  const err = m => { $('sendErr').textContent = m; };
+  if (!$('correct').checked || !$('agree').checked) return err('Tick both boxes to submit your booking.');
+  err('');
+  const btn = $('send');
+  btn.disabled = $('back').disabled = true; btn.textContent = 'Sending…';
+  const done = () => { btn.disabled = $('back').disabled = false; btn.textContent = 'Submit booking'; };
+  const booking = {
+    name: val('name'), phone: val('phone'), type: shoot(), date: val('date'), start: val('start'), end: val('end'),
+    location: val('location'), amount: amount(), notes: val('notes'), website: $('website').value,
+    correct: true, agree: true, terms: D.terms, sid
+  };
+  // Sent as plain text so the browser does not need a permission check that Apps Script cannot answer.
+  fetch(API, { method: 'POST', body: JSON.stringify(booking) }).then(r => r.json()).then(r => {
+    if (r.error) { done(); return err(r.error); }
+    done();
+    $('ref').textContent = r.id;
+    $('pay').textContent = r.payment || 'The photographer will send you the deposit amount and how to pay it.';
+    if (r.phone) {
+      $('wa').href = 'https://wa.me/' + r.phone + '?text=' + encodeURIComponent(`Hello, I have sent a booking request. Reference ${r.id}, ${shoot()} on ${nice(val('date'))}.`);
+      $('wa').hidden = false;
+    }
+    try { sessionStorage.removeItem('draft'); } catch (x) {}
+    go(2);
+    $('s1').reset(); $('s2').reset(); sid = newSid();
+  }).catch(() => { done(); err('It did not send. Check your connection and press Submit again.'); });
+});
+}
+</script>
+</body>
+</html>
